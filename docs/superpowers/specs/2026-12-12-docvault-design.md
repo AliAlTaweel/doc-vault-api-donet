@@ -113,7 +113,7 @@ Three projects, not a 4–5 layer "Clean Architecture". Reason: the API is small
 3. `AppDbContext` gets `ICurrentTenant` through dependency injection.
 4. `AppDbContext` adds a named query filter on `Document` and `DocumentVersion`: `CompanyId == currentCompanyId`.
 5. When a document is created, the service sets `CompanyId` from `ICurrentTenant`. The client never sends `CompanyId`.
-6. No code in `src/` calls `IgnoreQueryFilters()`. Only the login query on `User` runs without a tenant (users are not filtered).
+6. No code in `src/` calls `IgnoreQueryFilters()`, except the seeder in `Data/Seeding/` (it runs at start, with no logged-in user, and must check if sample documents exist). A test checks this rule. The login query on `User` runs without a tenant (users are not filtered).
 
 ### 5.4 Endpoints
 
@@ -206,7 +206,7 @@ All endpoints except login need a valid JWT.
 
 Each step is one git branch. For each step: explain the .NET idea, compare to Laravel, show the code, the owner types or reviews it, then commit.
 
-The plan is a **teaching plan**: every task holds the full code, the .NET idea, a Laravel comparison when it helps, and a short "what the interviewer may ask" note. Tasks are split by idea, small enough to type and understand in one sitting.
+The plan is a **teaching plan**: every task holds the decisions (files, names, signatures, exact tests), the .NET idea, a Laravel comparison when it helps, and a short "what the interviewer may ask" note. The code itself is written live in each task, after a Context7 check, so it is not based on memory. Tasks are split by idea, small enough to type and understand in one sitting.
 
 | # | Branch | What we build | What you learn | Evenings |
 |---|---|---|---|---|
