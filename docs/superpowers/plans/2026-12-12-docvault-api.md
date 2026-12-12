@@ -89,7 +89,80 @@ README.md
 - [ ] **Step 1:** Check with Context7 how to install the .NET 10 SDK on macOS (official installer or Homebrew). Install it.
 - [ ] **Step 2:** Run `dotnet --version`. Expected: `10.0.x`.
 - [ ] **Step 3:** Check with Context7 whether `dotnet new sln` makes `.slnx` in .NET 10. Create the solution, `.gitignore` and `global.json` (`dotnet new globaljson --sdk-version <installed>`).
-- [ ] **Step 4:** Commit: `chore: add solution, gitignore and global.json`.
+- [ ] **Step 4:** Add `.superpowers/` to `.gitignore` (work notes, not project code). Commit: `chore: add solution, gitignore and global.json`.
+
+---
+
+## Phase E: plain C# exercises (before the API)
+
+**Branch:** `feature/csharp-exercises`. **Spec:** section 6.1.
+
+**How these tasks work (different from the API tasks):** Claude explains the idea and gives the task. **The owner writes all the code.** Claude does not show a solution first. When the owner says "done", Claude runs it, reviews it, and explains what to improve. The owner fixes it, then commits. There are no unit tests here; each task has a "Done when" list, and Claude checks it by running the program.
+
+Each exercise is a console project: `dotnet new console -o csharp-exercises/0N-name`. Run with `dotnet run --project csharp-exercises/0N-name`. The projects are not added to `DocVault.slnx`.
+
+### Task E1: Classes — a `Document` that refuses bad data
+
+**Folder:** `csharp-exercises/01-classes/`
+
+**Idea:** a class has **properties** (`public string Title { get; private set; }`) and a **constructor** that checks the input. An `enum` is a fixed list of values. A `record` is a small class compared by value. Nullable reference types (`string?`) make "can be null" part of the type, so the compiler warns you.
+**Laravel:** a class with typed properties, like a PHP 8 class with `readonly` and constructor promotion; throwing `ArgumentException` ≈ throwing `InvalidArgumentException`.
+
+**Task for the owner:**
+- `enum DocumentType { Invoice, Contract, Report }`
+- `class Document` with `Guid Id`, `string Title`, `DocumentType Type`, a read-only list of tags, `DateTimeOffset CreatedAt`.
+- The constructor throws `ArgumentException` with a clear message when the title is empty or longer than 200 chars.
+- `AddTag(string tag)`: trim, lower case, ignore duplicates, max 10 tags (throw after that).
+- `Rename(string newTitle)`: same title rules.
+- A `record DocumentSummary(Guid Id, string Title, DocumentType Type)` and a method `ToSummary()`.
+- `Program.cs` creates 3 documents, adds tags, prints them, and shows one caught `ArgumentException`.
+
+**Done when:** `dotnet run` prints the 3 documents with their tags; `AddTag("Tax")` then `AddTag(" tax ")` gives one tag `tax`; an empty title prints the error message, not a crash; `dotnet build` has 0 warnings.
+
+- [ ] **Step 1:** Claude explains the idea. The owner writes the code.
+- [ ] **Step 2:** Claude runs it, checks "Done when", and reviews. The owner fixes.
+- [ ] **Step 3:** Commit: `exercise: add classes exercise (Document)`.
+
+### Task E2: Lists and LINQ — search a list of documents
+
+**Folder:** `csharp-exercises/02-linq/` (copy the `Document` types from E1, or reference that project — owner's choice)
+
+**Idea:** `List<T>` is a typed list. A lambda is a small function: `d => d.Type == DocumentType.Invoice`. LINQ methods (`Where`, `Select`, `OrderBy`, `GroupBy`, `Any`, `Count`, `SelectMany`, `Distinct`) work on any `IEnumerable<T>`. They run **only when you read the result** (deferred execution).
+**Laravel:** ≈ Collections: `collect($docs)->where(...)->sortBy(...)->groupBy(...)`.
+
+**Task for the owner:** make a list of 10 documents in code, then write one method for each:
+1. All invoices, newest first.
+2. All documents with a given tag (ignore case).
+3. Titles that contain a word (ignore case).
+4. Count per type (`GroupBy`), printed as `Invoice: 4`.
+5. All distinct tags, sorted A–Z (`SelectMany` + `Distinct`).
+6. Page 2 with page size 3 (`Skip` + `Take`).
+
+**Done when:** each of the 6 results prints with a heading; the owner can explain in their own words why calling `.ToList()` matters and what "deferred execution" means.
+
+- [ ] **Step 1:** Claude explains the idea. The owner writes the code.
+- [ ] **Step 2:** Claude runs it, checks "Done when", and reviews. The owner fixes.
+- [ ] **Step 3:** Commit: `exercise: add LINQ exercise (document search)`.
+
+### Task E3: async/await — save and read document files
+
+**Folder:** `csharp-exercises/03-async/`
+
+**Idea:** `async`/`await` lets the program wait for disk or network **without blocking a thread**. A method returns `Task` or `Task<T>`. `Task.WhenAll` waits for many tasks at once. A `CancellationToken` lets the caller say "stop". `await using` closes a stream when you are done.
+**Laravel:** PHP waits in a blocking way. The closest idea is a queued job, but `await` is inside the same request. In ASP.NET Core, every controller action that uses the database or disk is `async`.
+
+**Task for the owner:**
+- `interface IDocumentStore { Task SaveAsync(Guid id, string content, CancellationToken ct); Task<string> ReadAsync(Guid id, CancellationToken ct); }`
+- `class FolderDocumentStore : IDocumentStore` writes `{id}.txt` into a temp folder (`Path.GetTempPath()`).
+- `Program.cs`: save 5 documents **at the same time** with `Task.WhenAll`, then read them back and print them.
+- Reading an id that does not exist throws a clear exception, and `Program` catches it.
+- Make a `CancellationTokenSource` that cancels after 1 ms, pass it to a save of 1000 files, and catch `OperationCanceledException`.
+
+**Done when:** the 5 contents print correctly; the missing id prints a clear message; the cancel case prints "cancelled", not a crash; there are no `.Result` or `.Wait()` calls in the code.
+
+- [ ] **Step 1:** Claude explains the idea. The owner writes the code.
+- [ ] **Step 2:** Claude runs it, checks "Done when", and reviews. The owner fixes.
+- [ ] **Step 3:** Commit: `exercise: add async exercise (document files)`. Merge the branch to `main` only after the owner says all 3 are done.
 
 ---
 

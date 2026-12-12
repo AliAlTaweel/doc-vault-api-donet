@@ -211,6 +211,7 @@ The plan is a **teaching plan**: every task holds the decisions (files, names, s
 | # | Branch | What we build | What you learn | Evenings |
 |---|---|---|---|---|
 | 0 | `main` | Install .NET 10 SDK, `git init`, solution, `.gitignore`, empty README | `dotnet` CLI, `.csproj` vs `composer.json`, solution files | 0.5 |
+| E | `feature/csharp-exercises` | 3 console exercises in `csharp-exercises/` (see 6.1) | Plain C# before the frameworks | 2.5 |
 | 1 | `feature/skeleton` | Web API with controllers, a health endpoint, Swagger UI, appsettings | `Program.cs`, middleware pipeline (like Laravel middleware), dependency injection basics, configuration | 1 |
 | 2 | `feature/database` | Entities, `AppDbContext`, first migration, Postgres in Docker Compose, seed data | EF Core vs Eloquent, migrations, `DbContext` lifetime | 1.5 |
 | 3 | `feature/auth` | Login, password hash, JWT, `[Authorize]`, Swagger "Authorize" button | Authentication middleware, claims, options pattern | 1.5 |
@@ -221,9 +222,23 @@ The plan is a **teaching plan**: every task holds the decisions (files, names, s
 | 8 | `feature/docker-ci` | Dockerfile, full compose, GitHub Actions | Multi-stage builds, CI for .NET | 1 |
 | 9 | `feature/readme` | README with diagram, choices, next steps | Explaining design to recruiters | 0.5 |
 
-Total: about 11.5 evenings.
+Total: about 14 evenings (11.5 for the API + 2.5 for the exercises).
 
 Tenant tests come in step 4, early on purpose. Every later feature then adds its own tenant test.
+
+### 6.1 Step E: plain C# exercises (owner's request, added 2026-12-12)
+
+The owner learns plain C# before the API. The API starts only after all 3 exercises are done.
+
+- Folder `csharp-exercises/` in this repository. One console project per exercise. They are **not** part of the API solution, so CI does not build them.
+- For each exercise: Claude explains the idea and gives the task. **The owner writes the code alone.** Then Claude reviews it and explains what to improve.
+- The exercises use documents and tags, so they lead into the API.
+
+| # | Folder | Topic | Task in short |
+|---|---|---|---|
+| E1 | `01-classes` | classes, properties, constructors, enums, records, null safety, exceptions | A `Document` with title, type and tags that refuses bad data |
+| E2 | `02-linq` | `List<T>`, lambdas, LINQ (`Where`, `Select`, `OrderBy`, `GroupBy`), `IEnumerable` | Search and group a list of documents |
+| E3 | `03-async` | `Task`, `async`/`await`, file I/O, `Task.WhenAll`, `CancellationToken` | Save documents as files and read them back |
 
 ## 7. Left to the builder / to check during the work
 
