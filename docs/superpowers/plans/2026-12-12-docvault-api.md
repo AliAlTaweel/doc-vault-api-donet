@@ -97,7 +97,7 @@ README.md
 
 **Branch:** `feature/csharp-exercises`. **Spec:** section 6.1.
 
-**How these tasks work (different from the API tasks):** Claude explains the idea and gives the task. **The owner writes all the code.** Claude does not show a solution first. When the owner says "done", Claude runs it, reviews it, and explains what to improve. The owner fixes it, then commits. There are no unit tests here; each task has a "Done when" list, and Claude checks it by running the program.
+**How these tasks work (changed 2026-12-13, owner's choice):** Claude explains the idea, writes the code, runs it, and explains it. The owner reads it and asks about any line that is not clear. Then commit. (First version: the owner wrote the code alone. The owner chose not to.) There are no unit tests here; each task has a "Done when" list, and Claude checks it by running the program.
 
 Each exercise is a console project: `dotnet new console -o csharp-exercises/0N-name`. Run with `dotnet run --project csharp-exercises/0N-name`. The projects are not added to `DocVault.slnx`.
 
